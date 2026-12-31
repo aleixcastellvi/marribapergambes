@@ -68,48 +68,85 @@ small{font-size:13px}small a{color:inherit}
 const SITE = 'https://marribapergambes.cat';   // se añade al mensaje de WhatsApp
 const GAMBA = 110, LANGOSTINO = 11.13, RACION = 0.2;   // €/kg, €/kg, kg por persona
 
-// [respuesta, coletilla]
-const FRASES = {
-  navidad: [
-    ['NO.', 'Però gràcies per preguntar.'],
-    ['Llagostí i gràcies.', 'Amb maionesa gairebé ni es nota.'],
-    ['Una. Per compartir.', 'Qui xucli el cap, renta els plats.'],
-    ['Sí, però congelada del setembre.', 'Enhorabona per la planificació.'],
-    ['Pregunta-ho al cunyat.', 'Ell en coneix un de la llotja.'],
-    ['Surimi.', 'Té forma, té color, té dignitat.'],
-    ['Només mirar-les.', 'A la peixateria encara no cobren per això.'],
-    ['Depèn. Fas servir els dos ronyons?', 'És per fer-nos una idea.'],
-    ['Que les cagui el tió.', 'Pica fort. Molt fort.'],
-    ['Sí. Si no ve ningú.', 'Digues que estàs malalt.']
-  ],
-  panico: [
-    ['AVUI? HAHAHA. NO.', 'Haver vingut a l’agost.'],
-    ['Agafa número.', 'Van pel 14. Tens el 212.'],
-    ['En queden dues. I et miren.', 'Una ja està emparaulada.'],
-    ['Croquetes.', 'Ningú no ha marxat mai enfadat d’un sopar amb croquetes.'],
-    ['Digues que hi ets al·lèrgic.', 'Encara hi ets a temps.'],
-    ['Dotze raïms i a dormir.', 'El raïm és la gamba de la fruita.']
-  ],
-  resaca: [
-    ['Ara sí. Ara que ja no en vols.', 'Així funciona el mercat.'],
-    ['Llenties.', 'Fins a nou avís.'],
-    ['No. Mira el banc.', 'Bé, millor no el miris.'],
-    ['Brou amb els caps.', 'Aquí s’aprofita tot.']
-  ],
-  verano: [
-    ['Compra ja i congela, insensat.', 'El teu jo del desembre plorarà d’emoció.'],
-    ['Avui potser. Per Nadal, no.', 'Quedes avisat.'],
-    ['Sí, al xiringuito.', 'Però no preguntis el preu fins al cafè.'],
-    ['Comença a estalviar.', 'Ja fa olor de torró.']
-  ]
-};
+// Frases de tot l’any: [resposta, afegitó]
+const SIEMPRE = [
+  ['NO.', 'Però gràcies per preguntar.'],
+  ['Llagostí i gràcies.', 'Amb maionesa gairebé ni es nota.'],
+  ['Una. Per compartir.', 'Qui xucli el cap, renta els plats.'],
+  ['Pregunta-ho al cunyat.', 'Ell en coneix un de la llotja.'],
+  ['Surimi.', 'Té forma, té color, té dignitat.'],
+  ['Només mirar-les.', 'A la peixateria encara no cobren per això.'],
+  ['Depèn. Fas servir els dos ronyons?', 'És per fer-nos una idea.'],
+  ['Sí. Si no ve ningú.', 'Digues que estàs malalt.'],
+  ['Croquetes.', 'Ningú no ha marxat mai enfadat d’un sopar amb croquetes.']
+];
 
-const epoca = d => {
-  const m = d.getMonth() + 1, x = d.getDate();
-  if (m === 12) return x === 24 || x === 31 ? 'panico' : 'navidad';
-  if (m === 1) return x === 5 ? 'panico' : x < 7 ? 'navidad' : 'resaca';
-  return m < 4 ? 'resaca' : 'verano';
-};
+// Frases que se sumen a les de sempre a la seva època. m = mes, d = dia
+const TEMPORADA = [
+  { // Nadal: de l’1 de desembre al 4 de gener
+    cuando: (m, d) => m === 12 || (m === 1 && d < 5),
+    frases: [
+      ['Sí, però congelada del setembre.', 'Enhorabona per la planificació.'],
+      ['Que les cagui el tió.', 'Pica fort. Molt fort.']
+    ]
+  },
+  { // Nit de Nadal i Cap d’Any
+    cuando: (m, d) => m === 12 && (d === 24 || d === 31),
+    frases: [
+      ['AVUI? HAHAHA. NO.', 'Haver vingut a l’agost.'],
+      ['Agafa número.', 'Van pel 14. Tens el 212.'],
+      ['En queden dues. I et miren.', 'Una ja està emparaulada.'],
+      ['Digues que hi ets al·lèrgic.', 'Encara hi ets a temps.']
+    ]
+  },
+  { // Només Cap d’Any
+    cuando: (m, d) => m === 12 && d === 31,
+    frases: [
+      ['Dotze raïms i a dormir.', 'El raïm és la gamba de la fruita.']
+    ]
+  },
+  { // Reis: 5 i 6 de gener
+    cuando: (m, d) => m === 1 && (d === 5 || d === 6),
+    frases: [
+      ['Carbó.', 'Del dolç, que l’altre també s’ha apujat.'],
+      ['Or, encens i gambes.', 'La mirra no la volia ningú.'],
+      ['Demana-les al Baltasar.', 'El Melcior ja ha dit que no.'],
+      ['T’ha tocat la fava.', 'Pagues tu les gambes.'],
+      ['Tortell i gràcies.', 'Farcit de massapà, no de marisc.']
+    ]
+  },
+  { // Ressaca: del 7 de gener al març
+    cuando: (m, d) => (m === 1 && d > 6) || m === 2 || m === 3,
+    frases: [
+      ['Ara sí. Ara que ja no en vols.', 'Així funciona el mercat.'],
+      ['Llenties.', 'Fins a nou avís.'],
+      ['No. Mira el banc.', 'Bé, millor no el miris.'],
+      ['Brou amb els caps.', 'Aquí s’aprofita tot.']
+    ]
+  },
+  { // D’abril a novembre
+    cuando: (m, d) => m >= 4 && m <= 11,
+    frases: [
+      ['Compra ja i congela, insensat.', 'El teu jo del desembre plorarà d’emoció.'],
+      ['Avui potser. Per Nadal, no.', 'Quedes avisat.']
+    ]
+  },
+  { // Estiu: de juny a setembre
+    cuando: (m, d) => m >= 6 && m <= 9,
+    frases: [
+      ['Sí, al xiringuito.', 'Però no preguntis el preu fins al cafè.']
+    ]
+  },
+  { // Tardor: de setembre a novembre
+    cuando: (m, d) => m >= 9 && m <= 11,
+    frases: [
+      ['Comença a estalviar.', 'Ja fa olor de torró.']
+    ]
+  }
+];
+
+// ── Color de fons: salmó de novembre a Reis, groc fins al març i blau la resta ─
+const fondo = (m, d) => m >= 11 || (m === 1 && d < 7) ? 'navidad' : m < 4 ? 'resaca' : 'verano';
 
 // ── Respuestas ─────────────────────────────────────────────
 const $ = i => document.getElementById(i);
@@ -121,9 +158,9 @@ function comparte() {
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(t);
 }
 function pregunta() {
-  const e = epoca(new Date());
-  document.documentElement.dataset.mood = e;
-  const resto = FRASES[e].filter(f => f !== actual);
+  const hoy = new Date(), m = hoy.getMonth() + 1, d = hoy.getDate();
+  document.documentElement.dataset.mood = fondo(m, d);
+  const resto = SIEMPRE.concat(...TEMPORADA.filter(t => t.cuando(m, d)).map(t => t.frases)).filter(f => f !== actual);
   actual = resto[Math.floor(Math.random() * resto.length)];
   $('v').textContent = actual[0];
   $('s').textContent = actual[1];
@@ -183,10 +220,8 @@ function dibuja(d) {
 }
 dibuja(new Date());
 
-const arranca = d => { if (d?.n) $('n').value = d.n; pregunta(); calcula(); };
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ n: $('n').value }));
-hot?.ready ? hot.ready(arranca) : arranca(hot?.data);
+pregunta();
+calcula();
 }
 </script>
 <script data-goatcounter="https://marribapergambes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
